@@ -1,66 +1,59 @@
-# ADR-0003: Handle the consultation form with our own function, Turnstile and Resend
+# ADR-0003: How the consultation form is handled
 
-**Status:** Proposed
+**Status:** Proposed (needs a choice, now that hosting is GitHub Pages)
 **Date:** 2026-12-01
 **Deciders:** Omixly team
 
 ## Context
 
 The form is the site's only purpose and its only attack surface. It must deliver
-requests reliably to the team, keep spam out, and not store personal data.
+requests reliably to the team, keep spam out, and avoid storing personal data
+where possible.
 
-## Decision
-
-A single **Cloudflare Pages Function** at `/api/consult`, written in TypeScript:
-
-1. Verifies a **Cloudflare Turnstile** token on the server (Turnstile is a free
-   CAPTCHA alternative that usually needs no clicks).
-   Learn more: <https://developers.cloudflare.com/turnstile/>
-2. Validates every field against a strict schema (type, length, format).
-3. Sends a plain-text email to the team through **Resend**, an email-sending API
-   whose free plan allows 3,000 emails a month, 100 a day.
-   Learn more: <https://resend.com/docs/introduction>
-4. Stores nothing.
+GitHub Pages (ADR-0002) serves files only; it cannot run code when the form is
+submitted. So the form has to send its data somewhere else.
 
 ## Options considered
 
-### A. Hosted form service (Formspree, Web3Forms and similar)
+### A. Hosted form service (for example Web3Forms or Formspree)
 
-**Pros:** no server code; five-minute setup.
-**Cons:** submissions are stored on a third party's servers; free tiers are small
-and often brand the email; less control over validation and spam rules.
+The form posts directly to the service, which emails the team.
 
-### B. Our own function + Turnstile + Resend (chosen)
+**Pros:** no server code at all; quickest to set up; works on GitHub Pages as is.
+**Cons:** submissions pass through, and may be stored by, another company;
+free plans have monthly caps; spam filtering and email format are the
+provider's, not ours; we must allow the provider's domain in our CSP.
 
-**Pros:** we control validation, spam checks and the email format; nothing is
-stored; Turnstile and the function live in the same Cloudflare account; free.
-**Cons:** about 150 lines of code we must test and maintain; needs a verified
-sending domain in Resend (DNS records).
+### B. A small Cloudflare Worker just for the form (recommended)
+
+The page stays on GitHub Pages. The form posts to a tiny function we write,
+running on Cloudflare's free Workers plan (100,000 requests a day). The function
+verifies a **Cloudflare Turnstile** bot check, validates every field, and sends a
+plain-text email through **Resend** (free: 100 emails a day).
+
+**Pros:** we control validation and spam checks; nothing is stored; free; when
+the site moves to Cloudflare Pages, the same code moves with it unchanged.
+**Cons:** about 150 lines of code to test and maintain; needs a Cloudflare and a
+Resend account; the page and the form API live on different addresses, so the
+function must only accept requests from our site's address (a CORS rule).
 
 ### C. `mailto:` link only
 
-**Pros:** no code at all.
-**Cons:** depends on the visitor having an email app set up; looks less
-professional; no structure to the request. Kept only as the fallback shown when
-the form fails.
+**Pros:** no code; no outside service.
+**Cons:** depends on the visitor having an email app set up; no structure to the
+request. Kept as the fallback shown when the form fails, whatever we choose.
 
 ## Trade-off analysis
 
-A is fastest but moves personal data to another company and limits our control.
-B costs a little code, which we can cover with unit tests, and gives the best
-security and privacy for $0. C is too unreliable as the main path.
+A is fastest and fine for a first launch. B is more work up front but is the
+same design we will use after moving to Cloudflare Pages, so no work is thrown
+away, and personal data does not sit in a third party's dashboard.
 
-## Consequences
+## Decision
 
-- **Easier:** spam stays low; requests arrive formatted and answerable with one
-  click (`Reply-To` is the visitor's address).
-- **Harder:** two secrets to manage (`TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`),
-  stored only in Cloudflare's encrypted environment settings, never in Git.
-- **Revisit:** if we need a lead history, add storage in a Canadian region and a
-  retention policy.
+_To be chosen by the team: A or B._
 
-## Action items
+## Consequences (for either)
 
-1. [ ] Register the domain and set up its email (needed for Resend to send from it).
-2. [ ] Create the Turnstile widget and the Resend API key (sending-only permission).
-3. [ ] Write the function with unit tests for every rejection path.
+- The page shows our email address as a fallback if sending fails.
+- The privacy note under the form names the services the data passes through.

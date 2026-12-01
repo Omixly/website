@@ -33,6 +33,12 @@
 
 ## 2. High-level design
 
+> **Current state:** the site is hosted on **GitHub Pages** for now (ADR-0002),
+> and the form path depends on ADR-0003. The diagram below is the **target**
+> design after the move to Cloudflare Pages. If ADR-0003 option B is chosen,
+> the form already works this way from day one, with the function running as a
+> standalone Cloudflare Worker instead of a Pages Function.
+
 ```
                       ┌──────────────────────────────────────────┐
                       │            Cloudflare (free plan)        │

@@ -24,7 +24,17 @@ than watched.
 
 ### 2. Browser security headers
 
-Set in Cloudflare Pages' `_headers` file and checked in CI:
+**While on GitHub Pages** (ADR-0002) we cannot set HTTP headers. We apply what
+a `<meta>` tag allows:
+
+- `Content-Security-Policy` via `<meta http-equiv>`: scripts, styles, fonts,
+  images and form submissions limited to an allow-list. (`frame-ancestors`
+  does not work in a meta tag, so framing cannot be blocked yet.)
+- `Referrer-Policy` via `<meta name="referrer">`.
+- HTTPS is enforced by GitHub's **Enforce HTTPS** setting.
+
+**After moving to Cloudflare Pages**, set the full set below in the `_headers`
+file and check it in CI:
 
 | Header | What it does |
 |--------|--------------|
@@ -35,8 +45,9 @@ Set in Cloudflare Pages' `_headers` file and checked in CI:
 | `Permissions-Policy` | Turns off camera, microphone, location and similar features we never use |
 | `frame-ancestors 'none'` (in CSP) | Stops other sites embedding ours in a frame (clickjacking) |
 
-Target: an **A+** on <https://securityheaders.com> and
-<https://developer.mozilla.org/en-US/observatory>.
+Target after the move: an **A+** on <https://securityheaders.com> and
+<https://developer.mozilla.org/en-US/observatory>. On GitHub Pages, expect a
+lower grade; that is a known, accepted gap.
 
 ### 3. The form function
 
@@ -53,7 +64,10 @@ Target: an **A+** on <https://securityheaders.com> and
 
 ### 4. Secrets
 
-- Secrets live only in Cloudflare's encrypted environment variables.
+- The repository is **public** (required for GitHub Pages on the free plan),
+  so treat every committed file as published. Nothing secret goes in Git, ever.
+- Secrets live only in the hosting provider's encrypted settings (Cloudflare
+  Worker secrets, or GitHub Actions secrets for build-time values).
 - `.env` files are in `.gitignore`; a secret scanner (gitleaks) runs in CI and
   GitHub secret scanning is turned on.
 - The Resend key has **sending-only** permission for our domain.
