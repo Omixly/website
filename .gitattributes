@@ -1,0 +1,14 @@
+# Store text files with LF line endings in the repository, so contributors on
+# Windows, macOS and Linux produce identical files and clean diffs.
+* text=auto eol=lf
+
+# Binary files: never convert
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
