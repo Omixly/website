@@ -1,6 +1,6 @@
 # ADR-0003: How the consultation form is handled
 
-**Status:** Proposed (needs a choice, now that hosting is GitHub Pages)
+**Status:** Accepted (option C for launch; revisit soon)
 **Date:** 2026-12-01
 **Deciders:** Omixly team
 
@@ -51,9 +51,26 @@ away, and personal data does not sit in a third party's dashboard.
 
 ## Decision
 
-_To be chosen by the team: A or B._
+**Launch with option C: an email link.** The "Book a free consultation" buttons
+open the visitor's email app with a pre-filled subject and a short template
+asking for the details a form would collect (organization, species, data type,
+number of samples, question).
 
-## Consequences (for either)
+Why: it needs no outside service and no secrets, adds nothing to the attack
+surface, and lets the site go live before the domain and business email are set
+up. The page also shows the address as plain text, so visitors without an email
+app can copy it.
 
-- The page shows our email address as a fallback if sending fails.
-- The privacy note under the form names the services the data passes through.
+**Next step:** move to option B (our own Cloudflare Worker) once the domain and
+business email exist. The page is built so the email link can be swapped for
+the form without changing the layout.
+
+## Consequences
+
+- Requests arrive unstructured, so the team may need to ask follow-up questions.
+- Some visitors (often on work computers) have no email app set up; the visible,
+  copyable address covers them.
+- The site collects no personal data at all, so no privacy note is needed yet.
+  When the form arrives, add one that names the services the data passes through.
+- Spam bots can harvest a plain email address. Acceptable for a business
+  contact address; use a shared alias such as `hello@` rather than a person's inbox.

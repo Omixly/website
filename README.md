@@ -20,7 +20,7 @@ not just *what* they are.
 |-----|----------|--------|
 | [0001](docs/adr/0001-site-framework.md) | Build with Astro + TypeScript, not hand-written HTML or React | Proposed |
 | [0002](docs/adr/0002-hosting.md) | Host on GitHub Pages for now; move to Cloudflare Pages later | Accepted |
-| [0003](docs/adr/0003-consultation-form.md) | How the consultation form is handled (hosted service or our own Worker) | Proposed: needs a choice |
+| [0003](docs/adr/0003-consultation-form.md) | Consultation requests by email link at launch; own Cloudflare Worker form later | Accepted |
 | [0004](docs/adr/0004-security-baseline.md) | Security baseline: headers, CSP, input validation, supply chain | Proposed |
 | [0005](docs/adr/0005-code-quality.md) | Code quality: linting, formatting, tests, CI, branch rules | Proposed |
 
@@ -39,5 +39,5 @@ fair, and after the choice we delete one theme file rather than a whole site.
 | Item | Cost |
 |------|------|
 | Hosting (GitHub Pages) | Free |
-| Form handling (see ADR-0003) | Free on either option |
+| Consultation requests (email link) | Free |
 | Domain name | The only paid item; price depends on the registrar |
